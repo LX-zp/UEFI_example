@@ -216,6 +216,7 @@ BlankDrvDriverBindingStart (
     goto Done;
     }
 
+    MyIoBaseAddr=(MyIoBaseAddr&0xfffe);      //clear bit0
     SnakeProcess();
 
     Status = EFI_SUCCESS;

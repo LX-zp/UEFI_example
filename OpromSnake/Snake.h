@@ -2,6 +2,14 @@
 #define _OPROMSNAKE_H_
 #include "Common.h"
 
+typedef struct GREEDSNAKE //贪吃蛇的数据结构
+{
+    INT32 x;
+    INT32 y;
+    INT32 BlockNumber; //总共X_MAP*Y_MAP个SnakeBlock
+    struct GREEDSNAKE *next;
+}greedsnake;
+
 INT32 robin_rand(); //robin's random function
 VOID CreateMap(VOID);
 VOID SnakeElement(UINT32 x,UINT32 y,UINT8 ColorIndex);
@@ -16,5 +24,8 @@ EFI_STATUS TaskCreate (IN  EFI_EVENT_NOTIFY NotifyFunction,IN  VOID *Context,IN 
 VOID ReadKeyboard(VOID);
 VOID ShowTime(VOID);
 VOID SnakeProcess(VOID);
+VOID LEDRun(VOID);
+VOID SetLED(UINT8 value);
+
 
 #endif

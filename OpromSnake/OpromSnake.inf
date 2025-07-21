@@ -47,6 +47,7 @@
   UefiRuntimeServicesTableLib
   HiiLib
   DebugLib
+  IoLib
  # BasePciExpressLib
   
 [Protocols]

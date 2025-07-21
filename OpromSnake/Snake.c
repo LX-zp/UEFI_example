@@ -19,14 +19,6 @@ extern EFI_GRAPHICS_OUTPUT_PROTOCOL       *gGraphicsOutput;
 #define SnakeLEFT   3
 #define SnakeRIGHT  4
 
-typedef struct GREEDSNAKE //贪吃蛇的数据结构
-{
-    INT32 x;
-    INT32 y;
-    INT32 BlockNumber; //总共X_MAP*Y_MAP个SnakeBlock
-    struct GREEDSNAKE *next;
-}greedsnake;
-
 greedsnake *head,*food;  //蛇头指针，食物指针
 greedsnake *pSnake; //遍历所用指针
 UINT8 foodColor = BLACK;
@@ -39,7 +31,10 @@ UINT8 EndGameFlag = 0;  //1 撞墙了  2 咬到自己  3 主动退出游戏
 EFI_INPUT_KEY key={0,0};
 INT32 flag_acc = 0;
 INT32 time =0;
-EFI_EVENT periodic_event[2];
+EFI_EVENT periodic_event[3];
+UINT8 led_flag = 0x1;
+extern UINT16 MyIoBaseAddr;
+
 
 UINT8 *s_crosswall = "对不起，撞到墙了，游戏结束！";
 UINT8 *s_biteself =  "对不起，咬到自己了，游戏结束！";
@@ -95,6 +90,7 @@ restart:
 
     TaskCreate(ReadKeyboard, (VOID*)NULL, TimerPeriodic, 10* 1000,&periodic_event[0]);
     TaskCreate(ShowTime, (VOID*)NULL, TimerPeriodic, 10 * 1000*1000,&periodic_event[1]);
+    TaskCreate(LEDRun, (VOID*)NULL, TimerPeriodic,5 *1000*1000,&periodic_event[2]);
     SwitchGraphicsMode(TRUE);
     SetBKG(&(gColorTable[DEEPBLUE]));
     CreateMap();
@@ -107,6 +103,7 @@ restart:
 
     gBS->CloseEvent(periodic_event[0]);
     gBS->CloseEvent(periodic_event[1]);
+    gBS->CloseEvent(periodic_event[2]);
     if(EndGameFlag !=USEREXIT)
         goto restart;
     return(0);
@@ -391,28 +388,29 @@ VOID GameRun(VOID)
     {
         if((key.ScanCode==0x01) && (SnakeStatus!=SnakeDOWN)) //UP key
         {
-        SnakeStatus=SnakeUP;
+            SnakeStatus=SnakeUP;
         }
         else if((key.ScanCode==0x02) && (SnakeStatus!=SnakeUP))   //DOWN key
         {
-        SnakeStatus=SnakeDOWN;
+            SnakeStatus=SnakeDOWN;
         }
         else if((key.ScanCode==0x03) && (SnakeStatus!=SnakeLEFT))   //RIGHT key
         {
-        SnakeStatus=SnakeRIGHT;
+            SnakeStatus=SnakeRIGHT;
         }
         else if((key.ScanCode==0x04) && (SnakeStatus!=SnakeRIGHT))   //LEFT key
         {
-        SnakeStatus=SnakeLEFT;
+            SnakeStatus=SnakeLEFT;
         }
         else if(key.ScanCode==0x17)   //ESC
         {
-        EndGameFlag = USEREXIT;
-        break;
+            EndGameFlag = USEREXIT;
+            break;
         }
+        
         Delayms(SleepTime);
         if(SnakeMove())
-        break;
+            break;
     }
     EndGame();
 }
@@ -505,3 +503,67 @@ VOID ShowTime(VOID)
 
     time++;
 }
+
+VOID LEDRun(VOID)
+{
+    SetLED(led_flag);
+    led_flag <<= 1;
+
+    if(led_flag == 0x10)
+        led_flag = 0x1;
+}
+
+VOID SetLED(UINT8 value)
+{
+    UINT8 regValue=0;
+
+    if(value == 0x1)
+    {
+        regValue = IoRead8(MyIoBaseAddr+1);   //CTRL 
+        regValue &= 0xFE;
+        regValue |= 0x02;
+        IoWrite8(MyIoBaseAddr+1,regValue);
+
+        regValue = IoRead8(MyIoBaseAddr+0xf8);   //AUXR
+        regValue |= 0x01;
+        regValue |= 0x80;
+        IoWrite8(MyIoBaseAddr+0xf8,regValue);
+    }
+    else if(value == 0x2)
+    {
+        regValue = IoRead8(MyIoBaseAddr+1);   //CTRL 
+        regValue &= 0xFD;
+        regValue |= 0x01;
+        IoWrite8(MyIoBaseAddr+1,regValue);
+
+        regValue = IoRead8(MyIoBaseAddr+0xf8);   //AUXR
+        regValue |= 0x01;
+        regValue |= 0x80;
+        IoWrite8(MyIoBaseAddr+0xf8,regValue);
+    }
+    else if(value == 0x4)
+    {
+        regValue = IoRead8(MyIoBaseAddr+1);   //CTRL 
+        regValue |= 0x01;
+        regValue |= 0x02;
+        IoWrite8(MyIoBaseAddr+1,regValue);
+
+        regValue = IoRead8(MyIoBaseAddr+0xf8);   //AUXR
+        regValue &= 0xFE;
+        regValue |= 0x80; 
+        IoWrite8(MyIoBaseAddr+0xf8,regValue);
+    }
+    else if(value == 0x8)
+    {
+        regValue = IoRead8(MyIoBaseAddr+1);   //CTRL 
+        regValue |= 0x01;
+        regValue |= 0x02;
+        IoWrite8(MyIoBaseAddr+1,regValue);
+
+        regValue = IoRead8(MyIoBaseAddr+0xf8);   //AUXR
+        regValue |= 0x01;
+        regValue &= 0x7F;
+        IoWrite8(MyIoBaseAddr+0xf8,regValue);
+    }
+}
+

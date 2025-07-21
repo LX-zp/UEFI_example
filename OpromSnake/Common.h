@@ -30,6 +30,7 @@
 #include <Protocol/HiiDatabase.h>
 #include <Library/HiiLib.h>
 #include <Library/UefiHiiServicesLib.h>  //gHiiString
+#include <Library/IoLib.h>
 
 #include "Snake.h"
 #include "Keyboard.h"
