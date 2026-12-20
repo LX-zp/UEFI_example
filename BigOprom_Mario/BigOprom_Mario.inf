@@ -1,0 +1,52 @@
+## @file
+#  BigOprom_Mario: 32KB option ROM stage-1 loader + Mario (SmbUefi.efi) payload
+#  at flash 0x8000.
+#
+#  With PCI_VENDOR_ID/DEVICE_ID defined in [Defines], EDK II invokes EfiRom to
+#  generate BigOprom_Mario.rom (compressed, must fit the 32KB option ROM window),
+#  placed at flash 0x0000. The payload (SmbUefi.efi) is placed by
+#  tools/MakeFlash_Mario.py at flash 0x8000 behind a 16-byte "MRM1" header.
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010006
+  BASE_NAME                      = BigOprom_Mario
+  FILE_GUID                      = b1a2c3d4-1111-2222-3333-444455556677
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 0.1
+  ENTRY_POINT                    = UefiMain
+  UNLOAD_IMAGE                   = DefaultUnload
+
+  PCI_VENDOR_ID = 0x1C00
+  PCI_DEVICE_ID = 0x4349
+  PCI_CLASS_CODE = 0x020000
+  PCI_REVISION = 0x0003
+  PCI_COMPRESS = TRUE
+
+[Sources]
+  MainOprom.c
+  ComponentName.c
+  Common.c
+  Common.h
+  Ch366Spi.c
+  Ch366Spi.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  BaseMemoryLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiLib
+  DebugLib
+  IoLib
+
+[Protocols]
+  gEfiPciIoProtocolGuid                         ## BY_START
+
+[BuildOptions]
+  MSFT:*_*_IA32_CC_FLAGS  = /Oi-
+  MSFT:*_*_*_CC_FLAGS = /utf-8 /w

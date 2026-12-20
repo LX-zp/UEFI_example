@@ -1,0 +1,44 @@
+## @file
+#  Super Mario Bros. UEFI Application
+#
+#  Port of NES Super Mario Bros. to UEFI Shell using GOP for graphics.
+#  No audio support. Keyboard input via SimpleTextIn.
+#
+
+[Defines]
+  INF_VERSION                    = 0x00010006
+  BASE_NAME                      = SmbUefi
+  FILE_GUID                      = A1B2C3D4-E5F6-7890-ABCD-EF1234567890
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = UefiMain
+
+[Sources]
+  main.c
+  smb_engine.c
+  smb_code.c
+  smb_data.c
+  smb_data_pointers.c
+  ppu.c
+  controller.c
+  nes_rom.c
+
+[BuildOptions]
+  MSFT:*_*_*_CC_FLAGS = /wd4244 /wd4102 /wd4702 /wd4245 /Gs65536
+  MSFT:*_*_*_DLINK_FLAGS = /SUBSYSTEM:EFI_APPLICATION
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ShellPkg/ShellPkg.dec
+
+[LibraryClasses]
+  UefiLib
+  UefiApplicationEntryPoint
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  DebugLib
+  PrintLib
+  UefiBootServicesTableLib
+  ShellLib
+  FileHandleLib
